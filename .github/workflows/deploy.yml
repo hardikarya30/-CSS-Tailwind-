@@ -23,10 +23,30 @@ jobs:
       - name: Get repository code
         uses: actions/checkout@v4
 
-      - name: Prepare website files
+      - name: Extract HA Freelance Tailwind project
+        run: |
+          test -f HA-Freelance-Tailwind-All.zip
+          mkdir -p project
+          unzip -q HA-Freelance-Tailwind-All.zip -d project
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install locked dependencies
+        working-directory: project
+        run: npm ci
+
+      - name: Build Tailwind CSS
+        working-directory: project
+        run: npm run build
+
+      - name: Prepare complete website
         run: |
           mkdir -p _site
-          cp index.html _site/
+          cp project/src/index.html _site/index.html
+          cp project/src/output.css _site/output.css
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
